@@ -9,5 +9,4 @@ build
 .env
 .env.*
 !.env.example
-samju-talleres
 npm-debug.log*
