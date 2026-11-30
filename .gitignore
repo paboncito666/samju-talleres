@@ -35,3 +35,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local generated deliverables
+/Manual_Tecnico_Operacion.docx
+/Manual_de_Usuario_SAMJU_Talleres.docx
+/Poster_SAMJU_Talleres*.pdf
