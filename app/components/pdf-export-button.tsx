@@ -274,8 +274,9 @@ export function PdfExportButton({
         pdf.setFontSize(8);
         pdf.setTextColor(120, 126, 122);
         pdf.text(
-          `Generado ${new Intl.DateTimeFormat("es-MX", {
+          `Generado ${new Intl.DateTimeFormat("es-CO", {
             dateStyle: "medium",
+            timeZone: "America/Bogota",
           }).format(new Date())} · Página ${page} de ${pageCount}`,
           margin,
           pageHeight - 8,

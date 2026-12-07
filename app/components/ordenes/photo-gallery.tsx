@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { formatearFechaCorta } from "@/lib/fechas";
 
 export interface GalleryPhoto {
   id: string;
@@ -26,7 +27,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
               )}
               <figcaption className="flex justify-between gap-2 px-3 py-2 text-xs text-muted">
                 <span className="capitalize">{photo.etapa}</span>
-                <time dateTime={photo.creado_en}>{new Date(photo.creado_en).toLocaleDateString("es-MX")}</time>
+                <time dateTime={photo.creado_en}>{formatearFechaCorta(photo.creado_en)}</time>
               </figcaption>
             </figure>
           ))}

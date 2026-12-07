@@ -10,6 +10,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { workOrderStatuses } from "@/lib/validations/api";
 import { VehicleEditForm } from "@/app/components/vehiculos/vehicle-edit-form";
 import { VehiclePhotoManager } from "@/app/components/vehiculos/vehicle-photo-manager";
+import { formatearFechaCorta } from "@/lib/fechas";
 
 export const dynamic = "force-dynamic";
 
@@ -110,7 +111,7 @@ export default async function VehicleDetailPage({
               <div>
                 <p className="font-mono text-xs text-muted">Orden {order.id.slice(0, 8).toUpperCase()}</p>
                 <h3 className="mt-1 text-lg font-semibold text-ink">{order.descripcion_trabajo}</h3>
-                <p className="mt-1 text-sm text-muted">{order.tipo_servicio} · Ingreso {new Date(order.fecha_ingreso).toLocaleDateString("es-MX")}</p>
+                <p className="mt-1 text-sm text-muted">{order.tipo_servicio} · Ingreso {formatearFechaCorta(order.fecha_ingreso)}</p>
                 <p className="mt-1 text-sm text-muted">{order.mecanico_id ? `Mecánico: ${mechanicNames.get(order.mecanico_id) ?? "Personal asignado"}` : "Sin mecánico asignado"}</p>
               </div>
               {(() => {

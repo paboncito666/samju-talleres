@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BrandMark } from "@/app/components/brand/brand-mark";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -23,16 +22,17 @@ import { resolveVehiclePhotoUrls } from "@/lib/storage/photos";
 import { RealtimeRefresher } from "@/app/components/realtime/realtime-refresher";
 import { ACTIVE_STATUSES } from "@/lib/estados";
 import { getVehicleServiceStatus } from "@/lib/vehiculos/status";
+import { crearFormateadorFecha } from "@/lib/fechas";
 
 export const dynamic = "force-dynamic";
 
-const dateFormatter = new Intl.DateTimeFormat("es-MX", {
+const dateFormatter = crearFormateadorFecha({
   day: "numeric",
   month: "long",
   year: "numeric",
 });
 
-const dateTimeFormatter = new Intl.DateTimeFormat("es-MX", {
+const dateTimeFormatter = crearFormateadorFecha({
   day: "numeric",
   month: "short",
   year: "numeric",
@@ -62,11 +62,11 @@ const statusLabels: Record<string, string> = {
 
 function formatDate(value: string | null) {
   if (!value) return "Sin fecha registrada";
-  return dateFormatter.format(new Date(value));
+  return dateFormatter.format(value);
 }
 
 function formatShortDate(value: string) {
-  return dateTimeFormatter.format(new Date(value));
+  return dateTimeFormatter.format(value);
 }
 
 function isHttpUrl(value: string) {
@@ -174,7 +174,7 @@ export default async function VehicleHistoryPage({
   );
   const trabajos = ordenesVista.flatMap((orden) => orden.trabajos_realizados ?? []);
   const fotos = ordenesVista.flatMap((orden) => orden.fotos_vehiculo ?? []);
-  const pdfDateFormatter = new Intl.DateTimeFormat("es-MX", {
+  const pdfDateFormatter = crearFormateadorFecha({
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -182,29 +182,11 @@ export default async function VehicleHistoryPage({
   const safePlate = vehiculo.placa.replace(/[^a-zA-Z0-9-]/g, "-");
 
   return (
-    <main className="min-h-screen px-4 py-6 sm:px-8 sm:py-10">
+    <main>
       <RealtimeRefresher tables={["ordenes_trabajo", "historial_estados", "fotos_vehiculo"]} />
       <div className="mx-auto max-w-6xl">
-        <header className="flex items-center justify-between border-b border-line pb-5">
-          <Link
-            aria-label="SAMJU Talleres, inicio"
-            className="flex items-center gap-3"
-            href="/"
-          >
-            <BrandMark />
-            <span>
-              <span className="block text-sm font-semibold tracking-[0.12em] text-ink">
-                SAMJU
-              </span>
-              <span className="block text-xs text-muted">Talleres</span>
-            </span>
-          </Link>
-          <span className="hidden rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-muted sm:inline-flex">
-            Plataforma interna
-          </span>
-        </header>
 
-        <div className="py-7">
+        <div className="pb-6">
           <Link
             className="inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-ink"
             href="/"
@@ -347,7 +329,7 @@ export default async function VehicleHistoryPage({
                       ),
                       closingDate: orden.fecha_entrega_real
                         ? pdfDateFormatter.format(
-                            new Date(orden.fecha_entrega_real),
+                            orden.fecha_entrega_real,
                           )
                         : "",
                       mechanic: "",

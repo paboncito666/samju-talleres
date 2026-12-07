@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MailCheck, MailWarning, MailX, Send } from "lucide-react";
 import { getUserFacingErrorMessage } from "@/lib/errors/user-facing-message";
+import { crearFormateadorFecha } from "@/lib/fechas";
 
 export type ClientNotification = {
   id: string;
@@ -13,7 +14,7 @@ export type ClientNotification = {
   creado_en: string;
 };
 
-const dateTimeFormatter = new Intl.DateTimeFormat("es-CO", {
+const dateTimeFormatter = crearFormateadorFecha({
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -106,7 +107,7 @@ export function ClientNotifications({
                   </span>
                   {notification.detalle && <span className="block text-xs opacity-90">{notification.detalle}</span>}
                   <time className="block text-xs opacity-80" dateTime={notification.creado_en}>
-                    {dateTimeFormatter.format(new Date(notification.creado_en))}
+                    {dateTimeFormatter.format(notification.creado_en)}
                   </time>
                 </span>
               </li>

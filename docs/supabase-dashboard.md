@@ -109,6 +109,10 @@ cuando una orden pasa a `LISTO`, usando las variables `SMTP_*` descritas en el
 README. Cada intento queda en `notificaciones_cliente` con estado `enviado`,
 `fallido` u `omitido` (sin correo en el vehículo o SMTP sin configurar).
 
+## Plantillas de correo de Auth
+
+Los correos que envía Supabase Auth (invitación, restablecimiento de contraseña, confirmación de registro, enlace mágico, cambio de correo y reautenticación) usan el mismo diseño que el aviso «Listo para entrega». Las copias están en `supabase/templates/`; su `README.md` indica qué archivo va en cada plantilla de **Authentication → Emails → Templates**. Los enlaces siguen usando `{{ .ConfirmationURL }}`, así que el flujo de `/auth/callback` no cambia.
+
 ## Fotos privadas y Realtime
 
 La migración inicial crea el bucket privado `fotos-vehiculos`, limita las

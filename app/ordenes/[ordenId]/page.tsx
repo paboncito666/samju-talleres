@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BrandMark } from "@/app/components/brand/brand-mark";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -25,16 +24,17 @@ import { ArchiveOrderButton } from "./archive-order-button";
 import { VehiclePhotoPreview } from "@/app/components/vehiculos/vehicle-photo-preview";
 import { ClientNotifications, type ClientNotification } from "@/app/components/ordenes/client-notifications";
 import { formatPlateForDisplay, isPlateType } from "@/lib/vehiculos/placas";
+import { crearFormateadorFecha } from "@/lib/fechas";
 
 export const dynamic = "force-dynamic";
 
-const dateFormatter = new Intl.DateTimeFormat("es-MX", {
+const dateFormatter = crearFormateadorFecha({
   day: "numeric",
   month: "long",
   year: "numeric",
 });
 
-const dateTimeFormatter = new Intl.DateTimeFormat("es-MX", {
+const dateTimeFormatter = crearFormateadorFecha({
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -63,7 +63,7 @@ const statusLabels: Record<string, string> = {
 };
 
 function formatDate(value: string | null) {
-  return value ? dateFormatter.format(new Date(value)) : "Pendiente";
+  return value ? dateFormatter.format(value) : "Pendiente";
 }
 
 function isHttpUrl(value: string) {
@@ -216,7 +216,7 @@ export default async function WorkOrderDetailPage({
   const receptionist = orden.recepcionista_id
     ? profileNames.get(orden.recepcionista_id) ?? "Perfil no disponible"
     : "Sin asignar";
-  const pdfDateFormatter = new Intl.DateTimeFormat("es-MX", {
+  const pdfDateFormatter = crearFormateadorFecha({
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -224,29 +224,11 @@ export default async function WorkOrderDetailPage({
   const safePlate = vehicleResult.data.placa.replace(/[^a-zA-Z0-9-]/g, "-");
 
   return (
-    <main className="min-h-screen px-4 py-6 sm:px-8 sm:py-10">
+    <main>
       <RealtimeRefresher tables={["ordenes_trabajo", "historial_estados", "fotos_vehiculo"]} />
       <div className="mx-auto max-w-6xl">
-        <header className="flex items-center justify-between border-b border-line pb-5">
-          <Link
-            aria-label="SAMJU Talleres, inicio"
-            className="flex items-center gap-3"
-            href="/"
-          >
-            <BrandMark />
-            <span>
-              <span className="block text-sm font-semibold tracking-[0.12em] text-ink">
-                SAMJU
-              </span>
-              <span className="block text-xs text-muted">Talleres</span>
-            </span>
-          </Link>
-          <span className="hidden rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-muted sm:inline-flex">
-            Plataforma interna
-          </span>
-        </header>
 
-        <div className="py-7">
+        <div className="pb-6">
           <Link
             className="inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-ink"
             href={`/historial/${orden.vehiculo_id}`}
@@ -304,14 +286,10 @@ export default async function WorkOrderDetailPage({
                     serviceType:
                       workTypeLabels[orden.tipo_servicio] ??
                       orden.tipo_servicio,
-                    entryDate: pdfDateFormatter.format(
-                      new Date(orden.fecha_ingreso),
-                    ),
+                    entryDate: pdfDateFormatter.format(orden.fecha_ingreso),
                     estimatedDate: formatDate(orden.fecha_estimada_entrega),
                     closingDate: orden.fecha_entrega_real
-                      ? pdfDateFormatter.format(
-                          new Date(orden.fecha_entrega_real),
-                        )
+                      ? pdfDateFormatter.format(orden.fecha_entrega_real)
                       : "",
                     mechanic,
                     receptionist,
@@ -323,14 +301,12 @@ export default async function WorkOrderDetailPage({
                         type:
                           workTypeLabels[trabajo.tipo] ?? trabajo.tipo,
                         completed: trabajo.completado,
-                        date: pdfDateFormatter.format(
-                          new Date(trabajo.creado_en),
-                        ),
+                        date: pdfDateFormatter.format(trabajo.creado_en),
                       }),
                     ),
                     photos: fotosFirmadas.map((foto) => ({
                       stage: foto.etapa,
-                      date: pdfDateFormatter.format(new Date(foto.creado_en)),
+                      date: pdfDateFormatter.format(foto.creado_en),
                       url: isHttpUrl(foto.url) ? foto.url : null,
                     })),
                   },
@@ -547,7 +523,7 @@ export default async function WorkOrderDetailPage({
                       </p>
                       {event.motivo && <p className="mt-1 text-sm text-muted">{event.motivo}</p>}
                       <time className="mt-1 block text-xs text-muted" dateTime={event.creado_en}>
-                        {dateTimeFormatter.format(new Date(event.creado_en))}
+                        {dateTimeFormatter.format(event.creado_en)}
                       </time>
                     </div>
                   </li>
@@ -583,7 +559,7 @@ export default async function WorkOrderDetailPage({
         <footer className="flex items-center gap-2 border-t border-line py-5 text-xs text-muted">
           <FileClock aria-hidden="true" size={14} />
           Ingreso de la orden:{" "}
-          {dateTimeFormatter.format(new Date(orden.fecha_ingreso))}
+          {dateTimeFormatter.format(orden.fecha_ingreso)}
         </footer>
       </div>
     </main>
