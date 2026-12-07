@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+  <body style="margin:0;background:#f3f6f3;font-family:Arial,Helvetica,sans-serif;color:#252927">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px">
+      <tr><td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #dce5de;border-radius:16px;overflow:hidden">
+          <tr><td style="background:#23372d;color:#ffffff;padding:20px 28px;font-size:14px;font-weight:bold;letter-spacing:2px">SAMJU TALLERES</td></tr>
+          <tr><td style="padding:28px">
+            <p style="margin:0 0 16px;font-size:18px;font-weight:bold">Confirma tu nuevo correo electrónico</p>
+            <p style="margin:0 0 20px;font-size:16px;line-height:24px">Sigue el enlace para confirmar <strong>{{ .NewEmail }}</strong> como tu nueva dirección de correo electrónico.</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px">
+              <tr><td style="background:#23372d;border-radius:10px">
+                <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none">Confirmar nuevo correo</a>
+              </td></tr>
+            </table>
+            <table role="presentation" cellpadding="0" cellspacing="0" style="background:#edf2ee;border-radius:12px;width:100%;margin:0 0 4px">
+              <tr><td style="padding:14px 18px;font-size:14px;line-height:22px">
+                <strong>Correo actual:</strong> {{ .Email }}<br><strong>Correo nuevo:</strong> {{ .NewEmail }}
+              </td></tr>
+            </table>
+            <p style="margin:20px 0 0;font-size:14px;line-height:22px;color:#68746d">Si no solicitaste este cambio, puedes ignorar este correo.</p>
+            <p style="margin:20px 0 0;font-size:14px;line-height:22px;color:#68746d"><strong>¿El botón no funciona?</strong> Copia y pega este enlace en tu navegador:<br><span style="word-break:break-all">{{ .ConfirmationURL }}</span></p>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
+</html>

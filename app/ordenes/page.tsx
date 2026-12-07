@@ -7,6 +7,7 @@ import { RealtimeRefresher } from "@/app/components/realtime/realtime-refresher"
 import { PageHero, PageHeroStat } from "@/app/components/ui/page-hero";
 import { VehiclePhotoPreview } from "@/app/components/vehiculos/vehicle-photo-preview";
 import { resolveVehiclePhotoUrls } from "@/lib/storage/photos";
+import { formatearFechaCorta } from "@/lib/fechas";
 
 export const dynamic = "force-dynamic";
 
@@ -107,7 +108,7 @@ export default async function OrdersPage({
                 <span className="mt-1 block text-sm text-muted">{vehicle?.propietario_nombre || "Propietario sin registrar"}</span>
                 <p className="mt-4 line-clamp-2 min-h-10 text-sm leading-5 text-ink">{order.descripcion_trabajo || order.tipo_servicio}</p>
                 <span className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs text-muted">
-                  <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-3.5" aria-hidden="true" />Ingreso {new Date(order.fecha_ingreso).toLocaleDateString("es-MX")}</span>
+                  <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-3.5" aria-hidden="true" />Ingreso {formatearFechaCorta(order.fecha_ingreso)}</span>
                   <span className="font-medium text-ink">{order.tipo_servicio}</span>
                 </span>
                 <span className="pointer-events-none absolute bottom-4 right-4 grid size-8 translate-y-1 place-items-center rounded-full bg-mist text-ink opacity-0 transition duration-200 group-hover:translate-y-0 group-hover:opacity-100">

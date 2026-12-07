@@ -5,6 +5,7 @@ import { z } from "zod";
 import { AlertCircle, MessageSquareText, Send, UserRound } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getUserFacingErrorMessage } from "@/lib/errors/user-facing-message";
+import { crearFormateadorFecha } from "@/lib/fechas";
 
 const noteSchema = z
   .string()
@@ -21,7 +22,7 @@ type Note = {
   creado_en: string;
 };
 
-const dateFormatter = new Intl.DateTimeFormat("es-MX", {
+const dateFormatter = crearFormateadorFecha({
   day: "numeric",
   month: "short",
   year: "numeric",
@@ -193,7 +194,7 @@ export function InternalNotes({
                     className="text-xs text-muted"
                     dateTime={note.creado_en}
                   >
-                    {dateFormatter.format(new Date(note.creado_en))}
+                    {dateFormatter.format(note.creado_en)}
                   </time>
                 </div>
                 <p className="mt-3 whitespace-pre-line break-words text-sm leading-6 text-ink">
