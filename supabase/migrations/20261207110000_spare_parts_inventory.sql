@@ -31,10 +31,22 @@ COMMENT ON TABLE public.repuestos IS
 CREATE INDEX IF NOT EXISTS idx_repuestos_marca_nombre
   ON public.repuestos (marca_id, nombre);
 
+-- Función propia: algunos proyectos desplegados no tienen set_actualizado_en().
+CREATE OR REPLACE FUNCTION public.repuestos_touch_actualizado_en()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  NEW.actualizado_en = now();
+  RETURN NEW;
+END;
+$$;
+
 DROP TRIGGER IF EXISTS repuestos_set_actualizado_en ON public.repuestos;
 CREATE TRIGGER repuestos_set_actualizado_en
   BEFORE UPDATE ON public.repuestos
-  FOR EACH ROW EXECUTE FUNCTION public.set_actualizado_en();
+  FOR EACH ROW EXECUTE FUNCTION public.repuestos_touch_actualizado_en();
 
 -- Ajuste atómico de existencias (+/-) que impide dejar el stock en negativo.
 CREATE OR REPLACE FUNCTION public.adjust_spare_part_stock(p_repuesto_id uuid, p_delta integer)
