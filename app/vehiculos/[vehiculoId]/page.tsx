@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ClipboardList, Gauge, History, UserRound } from "lucide-react";
+import { ArrowLeft, ClipboardList, Gauge, History, Mail, UserRound } from "lucide-react";
+import { formatPlateForDisplay, isPlateType } from "@/lib/vehiculos/placas";
 import { PhotoGallery } from "@/app/components/ordenes/photo-gallery";
 import { RealtimeRefresher } from "@/app/components/realtime/realtime-refresher";
 import { resolveVehiclePhotoUrls } from "@/lib/storage/photos";
@@ -23,7 +24,7 @@ export default async function VehicleDetailPage({
   const supabase = await createSupabaseServerClient();
   const { data: vehicle, error: vehicleError } = await supabase
     .from("vehiculos")
-    .select("id, placa, marca, modelo, anio, color, kilometraje, propietario_nombre, propietario_telefono, foto_url")
+    .select("id, placa, tipo_placa, marca, modelo, anio, color, kilometraje, propietario_nombre, propietario_telefono, propietario_email, foto_url")
     .eq("id", vehiculoId)
     .maybeSingle();
   if (vehicleError) throw new Error(`No se pudo cargar el vehículo: ${vehicleError.message}`);
@@ -71,7 +72,7 @@ export default async function VehicleDetailPage({
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Detalle del vehículo</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">{vehicle.marca} {vehicle.modelo} {vehicle.anio ?? ""}</h1>
-          <p className="mt-2 font-mono text-sm text-muted">{vehicle.placa}{vehicle.color ? ` · ${vehicle.color}` : ""}</p>
+          <p className="mt-2 font-mono text-sm text-muted">{formatPlateForDisplay(vehicle.placa, isPlateType(vehicle.tipo_placa) ? vehicle.tipo_placa : null)}{vehicle.color ? ` · ${vehicle.color}` : ""}</p>
         </div>
         <Link className="rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white" href={`/ordenes/nueva?vehiculoId=${vehicle.id}`}>
           Abrir orden
@@ -87,12 +88,12 @@ export default async function VehicleDetailPage({
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <article className="rounded-2xl border border-line bg-white p-5"><p className="text-xs text-muted">Kilometraje</p><p className="mt-2 flex items-center gap-2 text-lg font-semibold text-ink"><Gauge size={18} />{numberFormatter.format(vehicle.kilometraje)} km</p></article>
-        <article className="rounded-2xl border border-line bg-white p-5"><p className="text-xs text-muted">Propietario</p><p className="mt-2 flex items-center gap-2 text-sm font-semibold text-ink"><UserRound size={18} />{vehicle.propietario_nombre || "Sin registrar"}</p>{vehicle.propietario_telefono && <p className="mt-1 text-xs text-muted">{vehicle.propietario_telefono}</p>}</article>
+        <article className="rounded-2xl border border-line bg-white p-5"><p className="text-xs text-muted">Propietario</p><p className="mt-2 flex items-center gap-2 text-sm font-semibold text-ink"><UserRound size={18} />{vehicle.propietario_nombre || "Sin registrar"}</p>{vehicle.propietario_telefono && <p className="mt-1 text-xs text-muted">{vehicle.propietario_telefono}</p>}<p className="mt-1 flex items-center gap-1 break-all text-xs text-muted"><Mail aria-hidden="true" className="shrink-0" size={12} />{vehicle.propietario_email || "Correo sin registrar"}</p></article>
         <article className="rounded-2xl border border-line bg-white p-5"><p className="text-xs text-muted">Órdenes activas</p><p className="mt-2 flex items-center gap-2 text-lg font-semibold text-ink"><ClipboardList size={18} />{orders.length}</p></article>
         <Link className="rounded-2xl border border-line bg-white p-5 transition hover:border-ink/30" href={`/historial/${vehicle.id}`}><p className="text-xs text-muted">Registro de servicio</p><p className="mt-2 flex items-center gap-2 text-sm font-semibold text-ink"><History size={18} />Ver historial cerrado</p></Link>
       </section>
 
-      <VehicleEditForm vehicle={vehicle} />
+      <VehicleEditForm vehicle={{ ...vehicle, tipo_placa: isPlateType(vehicle.tipo_placa) ? vehicle.tipo_placa : null }} />
 
       <section className="space-y-4">
         <div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cleanSearchText, vehicleSearchFilter } from "@/lib/vehiculos/search";
 import Image from "next/image";
 import { ArrowUpRight, Camera, CarFront, Check, ClipboardList, Gauge, Search, UserRound } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -24,7 +25,7 @@ interface PageProps {
 export default async function VehiclesPage({ searchParams }: PageProps) {
   const filters = await searchParams;
   const supabase = await createSupabaseServerClient();
-  const queryText = filters.q?.trim().replace(/[%_,]/g, "") ?? "";
+  const queryText = cleanSearchText(filters.q);
   const statusFilter = ACTIVE_STATUSES.find((status) => status === filters.estado);
   const [{ data: staff, error: staffError }, { data: vehicles, error: vehicleError }] =
     await Promise.all([
@@ -33,7 +34,7 @@ export default async function VehiclesPage({ searchParams }: PageProps) {
         let query = supabase.from("vehiculos")
           .select("id, placa, marca, modelo, anio, color, kilometraje, propietario_nombre, propietario_telefono, foto_url")
           .order("placa").limit(300);
-        if (queryText) query = query.or(`placa.ilike.%${queryText}%,propietario_nombre.ilike.%${queryText}%`);
+        if (queryText) query = query.or(vehicleSearchFilter(queryText));
         return query;
       })(),
     ]);
@@ -111,7 +112,7 @@ export default async function VehiclesPage({ searchParams }: PageProps) {
           Busca y filtra la flota
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-        <label className="text-xs font-medium text-muted lg:col-span-2">Placa o propietario<input className="mt-1.5 w-full rounded-xl border border-line bg-background px-3 py-2.5 text-sm text-ink outline-none transition focus:border-emerald-700 focus:ring-4 focus:ring-emerald-900/10" name="q" defaultValue={filters.q} placeholder="Ej. ABC-123" /></label>
+        <label className="text-xs font-medium text-muted lg:col-span-2">Placa o propietario<input className="mt-1.5 w-full rounded-xl border border-line bg-background px-3 py-2.5 text-sm text-ink outline-none transition focus:border-emerald-700 focus:ring-4 focus:ring-emerald-900/10" name="q" defaultValue={filters.q} placeholder="Ej. ABC123" /></label>
         <label className="text-xs font-medium text-muted">Estado de orden activa<select className="mt-1.5 w-full rounded-xl border border-line bg-background px-3 py-2.5 text-sm text-ink outline-none transition focus:border-emerald-700 focus:ring-4 focus:ring-emerald-900/10" name="estado" defaultValue={statusFilter ?? ""}><option value="">Cualquier estado activo</option>{ACTIVE_STATUSES.map((value) => <option key={value} value={value}>{ESTADOS[value].label}</option>)}</select></label>
         <label className="text-xs font-medium text-muted">Mecánico<select className="mt-1.5 w-full rounded-xl border border-line bg-background px-3 py-2.5 text-sm text-ink outline-none transition focus:border-emerald-700 focus:ring-4 focus:ring-emerald-900/10" name="mecanicoId" defaultValue={filters.mecanicoId ?? ""}><option value="">Todos</option>{staff.map((person) => <option key={person.id} value={person.id}>{person.nombre}</option>)}</select></label>
         <label className="text-xs font-medium text-muted">Desde<input className="mt-1.5 w-full rounded-xl border border-line bg-background px-3 py-2.5 text-sm text-ink outline-none transition focus:border-emerald-700 focus:ring-4 focus:ring-emerald-900/10" type="date" name="desde" defaultValue={filters.desde} /></label>

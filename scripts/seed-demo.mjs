@@ -146,7 +146,8 @@ async function run() {
   await upsert("vehiculos", [
     {
       id: vehicleIds.corolla,
-      placa: "DEMO-01",
+      placa: "TST101",
+      tipo_placa: "automovil",
       marca: "Toyota",
       modelo: "Corolla",
       anio: 2020,
@@ -154,10 +155,12 @@ async function run() {
       kilometraje: 58420,
       propietario_nombre: "Patricia Ejemplo",
       propietario_telefono: "5550000101",
+      propietario_email: "patricia.ejemplo@example.com",
     },
     {
       id: vehicleIds.versa,
-      placa: "DEMO-02",
+      placa: "TST102",
+      tipo_placa: "automovil",
       marca: "Nissan",
       modelo: "Versa",
       anio: 2022,
@@ -165,10 +168,12 @@ async function run() {
       kilometraje: 31200,
       propietario_nombre: "Samuel Prueba",
       propietario_telefono: "5550000102",
+      propietario_email: "samuel.prueba@example.com",
     },
     {
       id: vehicleIds.frontier,
-      placa: "DEMO-03",
+      placa: "TST103",
+      tipo_placa: "automovil",
       marca: "Nissan",
       modelo: "Frontier",
       anio: 2019,
@@ -176,6 +181,7 @@ async function run() {
       kilometraje: 76800,
       propietario_nombre: "Andrea Muestra",
       propietario_telefono: "5550000103",
+      propietario_email: "andrea.muestra@example.com",
     },
   ]);
 
@@ -339,6 +345,41 @@ async function run() {
       contenido:
         "Se informó al cliente que confirmaremos la fecha de entrega al terminar la inspección.",
       creado_en: "2026-10-03T17:00:00.000Z",
+    },
+  ]);
+
+  await upsert("marcas_vehiculo", [
+    { id: "d0000000-0000-4000-8000-000000000001", nombre: "Toyota" },
+    { id: "d0000000-0000-4000-8000-000000000002", nombre: "Nissan" },
+  ]);
+
+  await upsert("repuestos", [
+    {
+      id: "e0000000-0000-4000-8000-000000000001",
+      marca_id: "d0000000-0000-4000-8000-000000000001",
+      nombre: "Filtro de aceite (demo)",
+      referencia: "DEMO-FA-01",
+      cantidad: 6,
+      stock_minimo: 2,
+      costo_unitario: 25000,
+    },
+    {
+      id: "e0000000-0000-4000-8000-000000000002",
+      marca_id: "d0000000-0000-4000-8000-000000000002",
+      nombre: "Pastillas de freno delanteras (demo)",
+      referencia: "DEMO-PF-02",
+      cantidad: 1,
+      stock_minimo: 2,
+      costo_unitario: 120000,
+    },
+    {
+      id: "e0000000-0000-4000-8000-000000000003",
+      marca_id: null,
+      nombre: "Bombillo H4 (demo)",
+      referencia: null,
+      cantidad: 0,
+      stock_minimo: 4,
+      costo_unitario: null,
     },
   ]);
 

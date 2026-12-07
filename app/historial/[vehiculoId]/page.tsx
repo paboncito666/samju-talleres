@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BrandMark } from "@/app/components/brand/brand-mark";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -190,9 +191,7 @@ export default async function VehicleHistoryPage({
             className="flex items-center gap-3"
             href="/"
           >
-            <span className="grid size-10 place-items-center rounded-xl bg-primary text-white">
-              <Wrench aria-hidden="true" size={19} strokeWidth={1.8} />
-            </span>
+            <BrandMark />
             <span>
               <span className="block text-sm font-semibold tracking-[0.12em] text-ink">
                 SAMJU

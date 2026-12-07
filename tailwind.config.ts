@@ -5,6 +5,7 @@ const config: Config = {
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./lib/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
@@ -19,6 +20,15 @@ const config: Config = {
         line: "var(--line)",
         mist: "var(--mist)",
         sage: "var(--sage)",
+        success: "var(--success)",
+        "success-soft": "var(--success-soft)",
+        "success-line": "var(--success-line)",
+        danger: "var(--danger)",
+        "danger-soft": "var(--danger-soft)",
+        "danger-line": "var(--danger-line)",
+        warning: "var(--warning)",
+        "warning-soft": "var(--warning-soft)",
+        "warning-line": "var(--warning-line)",
         "sage-foreground": "#34443a",
         rose: "#f4d6d9",
         "rose-foreground": "#8a3b44",

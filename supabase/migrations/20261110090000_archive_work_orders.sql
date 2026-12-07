@@ -164,11 +164,11 @@ SELECT
   p.nombre AS mecanico,
   count(o.id) FILTER (
     WHERE o.estado = 'REPARACION' AND o.archivada_en IS NULL
-  ) AS en_reparacion,
+  )::integer AS en_reparacion,
   count(o.id) FILTER (
     WHERE o.estado NOT IN ('ENTREGADO', 'CANCELADO')
       AND o.archivada_en IS NULL
-  ) AS total_activos,
+  )::integer AS total_activos,
   round(
     avg(extract(day FROM o.fecha_entrega_real - o.fecha_ingreso))
       FILTER (WHERE o.estado = 'ENTREGADO'),
