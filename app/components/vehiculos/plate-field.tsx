@@ -51,7 +51,7 @@ export function PlateField({
             className={`mt-1.5 w-full rounded-lg border px-3 py-2.5 font-mono text-base uppercase tracking-[0.18em] ${showError ? "border-danger" : "border-line"}`}
             id={`${id}-placa`}
             inputMode="text"
-            maxLength={maxLength}
+            maxLength={maxLength + 4}
             name="placa"
             onBlur={() => setTouched(true)}
             onChange={(event) => setPlate(sanitizePlateInput(event.target.value, maxLength))}
