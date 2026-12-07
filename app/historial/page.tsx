@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cleanSearchText, vehicleSearchFilter } from "@/lib/vehiculos/search";
 import { Archive, ArrowUpRight, CarFront, Search } from "lucide-react";
 import { PageHero, PageHeroStat } from "@/app/components/ui/page-hero";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -13,14 +14,14 @@ export default async function HistorySearchPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const filters = await searchParams;
-  const queryText = filters.q?.trim().slice(0, 80).replace(/[%_,]/g, "") ?? "";
+  const queryText = cleanSearchText(filters.q);
   let query = (await createSupabaseServerClient())
     .from("vehiculos")
     .select("id, placa, marca, modelo, anio, color, propietario_nombre, foto_url", { count: "exact" })
     .order("placa")
     .limit(300);
   if (queryText) {
-    query = query.or(`placa.ilike.%${queryText}%,propietario_nombre.ilike.%${queryText}%`);
+    query = query.or(vehicleSearchFilter(queryText));
   }
   const { data: vehicles, count, error } = await query;
   if (error) throw new Error(`No se pudieron consultar los vehículos para el historial: ${error.message}`);

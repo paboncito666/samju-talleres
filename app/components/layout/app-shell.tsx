@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Menu } from "lucide-react";
 import { UserMenu } from "@/app/components/layout/user-menu";
+import { BrandMark } from "@/app/components/brand/brand-mark";
 import { UserGuide } from "@/app/components/help/user-guide";
 import { signOutAction } from "@/app/auth/actions";
 import { canAccessPath, isProfileRole } from "@/lib/auth/permissions";
@@ -12,6 +13,7 @@ const navigation = [
   { href: "/vehiculos", label: "Vehículos" },
   { href: "/ordenes", label: "Órdenes" },
   { href: "/historial", label: "Historial" },
+  { href: "/admin/inventario", label: "Inventario" },
   { href: "/admin/personal", label: "Personal" },
 ];
 
@@ -41,8 +43,8 @@ export async function AppShell({
     <div className="min-h-screen bg-background">
       <header className="relative z-20 border-b border-line bg-surface shadow-[0_8px_24px_-24px_rgba(27,54,42,0.6)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
-          <Link className="group flex items-center gap-3" href="/dashboard">
-            <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-primary to-[#456a52] font-semibold text-white shadow-md transition duration-200 group-hover:-rotate-3 group-hover:scale-105">S</span>
+          <Link aria-label="SAMJU Talleres, ir al dashboard" className="group flex items-center gap-3" href="/dashboard">
+            <BrandMark animated />
             <span><strong className="block text-sm tracking-[0.12em] text-ink">SAMJU</strong><span className="text-xs text-muted">Talleres · Personal</span></span>
           </Link>
           <nav aria-label="Navegación principal" className="hidden flex-wrap items-center gap-1 lg:flex">

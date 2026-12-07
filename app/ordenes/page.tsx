@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { normalizePlate } from "@/lib/vehiculos/placas";
 import { ArrowUpRight, CalendarDays, CarFront, ClipboardList, Search, Wrench } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ACTIVE_STATUSES, ESTADOS } from "@/lib/estados";
@@ -37,7 +38,9 @@ export default async function OrdersPage({
     ? orders.filter((order) => {
         const vehicle = Array.isArray(order.vehiculos) ? order.vehiculos[0] : order.vehiculos;
         const terms = [order.id, order.descripcion_trabajo, vehicle?.placa, vehicle?.propietario_nombre];
-        return terms.some((term) => term?.toLowerCase().includes(q.toLowerCase()));
+        const plateQuery = normalizePlate(q);
+        return terms.some((term) => term?.toLowerCase().includes(q.toLowerCase()))
+          || Boolean(plateQuery && vehicle?.placa && normalizePlate(vehicle.placa).includes(plateQuery));
       })
     : orders;
   const vehiclePhotoPaths = new Map<string, string>();

@@ -7,6 +7,7 @@ import {
 } from "@/lib/validations/api";
 import { canTransitionOrder } from "@/lib/ordenes/workflow";
 import { ACTIVE_STATUSES } from "@/lib/estados";
+import { notifyVehicleReady } from "@/lib/notificaciones/notify-ready";
 
 type RouteContext = { params: Promise<{ id: string }> };
 const diagnosisRequiredStatuses = new Set([
@@ -166,5 +167,8 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       { status: 409 },
     );
   }
-  return NextResponse.json({ data });
+  const notification = nextStatus === "LISTO"
+    ? await notifyVehicleReady(auth.supabase, order.id, auth.userId)
+    : null;
+  return NextResponse.json({ data, notification });
 }

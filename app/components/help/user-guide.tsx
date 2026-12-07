@@ -10,7 +10,9 @@ import {
   ClipboardList,
   Gauge,
   History,
+  Boxes,
   Image as ImageIcon,
+  Mail,
   KeyRound,
   MessageSquareText,
   Settings,
@@ -32,7 +34,9 @@ type PreviewKind =
   | "notes"
   | "staff"
   | "history"
-  | "account";
+  | "account"
+  | "inventory"
+  | "ready-email";
 
 type GuideStep = {
   title: string;
@@ -73,11 +77,12 @@ const guides = {
         section: "Vehículos",
         preview: "vehicle-form",
         instructions: [
-          "En «Vehículos», pulsa «Registrar vehículo». La placa, marca, modelo y año son datos obligatorios.",
-          "Completa kilometraje y, si están disponibles, color, nombre y teléfono del propietario.",
+          "En «Vehículos», pulsa «Registrar vehículo». Placa, marca, modelo, año y correo del cliente son obligatorios.",
+          "Escribe la placa sin espacios ni guiones: la aplicación reconoce sola ABC123 (vehículo), ABC12D o ABC12 (moto) y 123ABC (motocarro) y muestra el tipo en verde cuando el formato es correcto.",
+          "Para remolques (R12345), placas diplomáticas (CD1234) o maquinaria (MA123456), marca «Placa especial» y elige el tipo.",
           "Al guardar, la aplicación continúa al formulario para abrir la orden del vehículo.",
         ],
-        tip: "La placa identifica al vehículo; verifica que esté escrita correctamente antes de guardar.",
+        tip: "El correo del cliente es obligatorio porque se usa para avisarle cuando su vehículo esté listo para entrega.",
       },
       {
         title: "Abre y asigna una orden de trabajo",
@@ -101,6 +106,29 @@ const guides = {
           "Las órdenes entregadas, canceladas o archivadas se consultan desde «Historial».",
         ],
         tip: "Cancelar es una transición final permitida desde Pendiente de aprobación o Control de calidad. Añade el motivo solicitado.",
+      },
+      {
+        title: "Avisa al cliente que su vehículo está listo",
+        section: "Listo para entrega",
+        preview: "ready-email",
+        instructions: [
+          "Cuando la orden pase el control de calidad, elige «Listo para entrega» y pulsa «Actualizar orden».",
+          "La aplicación envía un correo al cliente avisándole que ya puede recoger su vehículo y te muestra si se envió.",
+          "En el detalle de la orden, la tarjeta «Aviso al cliente por correo» guarda cada intento. Si falló, usa «Reenviar aviso».",
+        ],
+        tip: "Si el vehículo no tiene correo registrado, el aviso queda como «No enviado»: complétalo desde la ficha del vehículo y reenvíalo.",
+      },
+      {
+        title: "Controla el inventario de repuestos",
+        section: "Inventario",
+        preview: "inventory",
+        instructions: [
+          "Abre «Inventario» para ver el stock de repuestos agrupado por marca de vehículo.",
+          "Pulsa «Agregar repuesto», escribe la marca (o déjala vacía si es universal), la cantidad y el stock mínimo.",
+          "Usa los botones − y + para registrar salidas y entradas; el lápiz edita los datos y la papelera elimina el repuesto.",
+          "Filtra por marca o marca «Solo bajo stock» para ver lo que debes reponer.",
+        ],
+        tip: "Un repuesto aparece como «Bajo stock» cuando su cantidad llega al mínimo y como «Agotado» cuando llega a cero.",
       },
     ],
   },
@@ -138,7 +166,7 @@ const guides = {
           "Añade el diagnóstico técnico antes de solicitar aprobación o pasar a control de calidad.",
           "Pulsa «Actualizar orden» para guardar. El cambio queda reflejado en el historial de estados.",
         ],
-        tip: "Tus transiciones habituales son Recibido → Diagnóstico → Pendiente de aprobación y En reparación → Control de calidad. La aprobación y entrega corresponden a otros pasos del equipo.",
+        tip: "Tus transiciones habituales son Recibido → Diagnóstico → Pendiente de aprobación y En reparación → Control de calidad. La aprobación y entrega corresponden a otros pasos del equipo; cuando el administrador marca «Listo para entrega», el cliente recibe un correo automático.",
       },
       {
         title: "Desglosa y completa los trabajos",
@@ -183,11 +211,12 @@ const guides = {
         section: "Vehículos",
         preview: "vehicle-form",
         instructions: [
-          "Abre «Vehículos» y pulsa «Registrar vehículo». Completa placa, marca, modelo y año.",
-          "Registra kilometraje y los datos de contacto disponibles del propietario.",
+          "Abre «Vehículos» y pulsa «Registrar vehículo». Completa placa, marca, modelo, año y el correo del cliente.",
+          "Escribe la placa como aparece en el vehículo, sin espacios ni guiones. Si el formato es válido verás el tipo en verde: vehículo (ABC123), moto (ABC12D o ABC12) o motocarro (123ABC).",
+          "Si es un remolque, una placa diplomática o maquinaria, marca «Placa especial» y elige el tipo antes de escribirla.",
           "Pulsa «Guardar y abrir orden» para continuar directamente al ingreso del servicio.",
         ],
-        tip: "Si el vehículo ya existe, búscalo primero por placa para evitar duplicarlo.",
+        tip: "Pide el correo al cliente al recibir el vehículo: allí le llegará el aviso cuando esté listo para recogerlo. Si el vehículo ya existe, búscalo primero por placa para evitar duplicarlo.",
       },
       {
         title: "Crea la orden de ingreso",
@@ -203,11 +232,12 @@ const guides = {
       {
         title: "Da seguimiento al trabajo",
         section: "Órdenes y detalle",
-        preview: "order-detail",
+        preview: "ready-email",
         instructions: [
           "Abre la orden para revisar su estado, el diagnóstico, las tareas, las fotografías y las notas del equipo.",
           "Los cambios de estado se guardan en la sección «Historial de estados». La aplicación actualiza la información sin que tengas que reconstruir la orden.",
-          "Cuando el estado sea Listo para entrega, coordina la entrega real del vehículo al cliente.",
+          "Cuando el estado sea Listo para entrega, el cliente ya recibió un correo de aviso. Revisa la tarjeta «Aviso al cliente por correo» y, si el envío falló, pulsa «Reenviar aviso».",
+          "Coordina la entrega real del vehículo cuando el cliente llegue.",
         ],
         tip: "No marques como entregado antes de devolver el vehículo. Debe haber una foto de salida y no pueden quedar otras órdenes activas para ese vehículo.",
       },
@@ -241,6 +271,8 @@ const previewTitles: Record<PreviewKind, string> = {
   staff: "Equipo del taller",
   history: "Historial por vehículo",
   account: "Ajustes de la cuenta",
+  inventory: "Inventario de repuestos",
+  "ready-email": "Aviso al cliente",
 };
 
 function ReferenceScreenshot({ kind }: { kind: PreviewKind }) {
@@ -275,6 +307,8 @@ function ReferenceScreenshot({ kind }: { kind: PreviewKind }) {
                   kind === "photos" ? <ImageIcon size={14} /> :
                     kind === "notes" ? <MessageSquareText size={14} /> :
                       kind === "account" ? <Settings size={14} /> :
+                        kind === "inventory" ? <Boxes size={14} /> :
+                          kind === "ready-email" ? <Mail size={14} /> :
                         kind === "orders" || kind === "order-detail" || kind === "work" || kind === "order-form"
                           ? <ClipboardList size={14} />
                           : <Wrench size={14} />}
@@ -303,7 +337,7 @@ function ReferenceScreenshot({ kind }: { kind: PreviewKind }) {
               <span className="h-7 w-20 rounded-md border border-line bg-background" />
               <span className="rounded-md bg-primary px-2 py-1.5 text-[9px] text-white">Buscar</span>
             </div>
-            {["ABC-123 · Diagnóstico", "XYZ-456 · En reparación"].map((item) => (
+            {["ABC 123 · Diagnóstico", "XYZ 456 · En reparación"].map((item) => (
               <div className="flex items-center justify-between rounded-lg border border-line p-2" key={item}>
                 <span className="text-[10px] font-medium text-ink">{item}</span>
                 <ArrowRight className="text-muted" size={12} />
@@ -314,12 +348,24 @@ function ReferenceScreenshot({ kind }: { kind: PreviewKind }) {
 
         {kind === "vehicle-form" && (
           <div className="grid grid-cols-2 gap-2">
-            {["Placa *", "Marca *", "Modelo *", "Año *", "Kilometraje", "Propietario"].map((item) => (
+            <div className="col-span-2">
+              <div className="mb-1 flex items-center justify-between">
+                <p className="text-[9px] text-muted">Placa *</p>
+                <span className="rounded border border-line px-1.5 py-0.5 text-[8px] text-muted">☐ Placa especial</span>
+              </div>
+              <span className="block rounded-md border border-line bg-background px-2 py-1.5 font-mono text-[10px] tracking-[0.2em] text-ink">ABC12D</span>
+              <p className="mt-1 flex items-center gap-1 text-[8px] font-medium text-success"><Check size={9} /> Motocicleta: ABC 12D</p>
+            </div>
+            {["Marca *", "Modelo *", "Año *", "Kilometraje"].map((item) => (
               <div key={item}>
                 <p className="mb-1 text-[9px] text-muted">{item}</p>
-                <span className="block h-7 rounded-md border border-line bg-background" />
+                <span className="block h-6 rounded-md border border-line bg-background" />
               </div>
             ))}
+            <div className="col-span-2">
+              <p className="mb-1 text-[9px] text-muted">Correo electrónico del cliente *</p>
+              <span className="flex h-6 items-center gap-1 rounded-md border border-line bg-background px-2 text-[9px] text-muted"><Mail size={9} /> cliente@correo.com</span>
+            </div>
             <span className="col-span-2 rounded-md bg-primary px-3 py-2 text-center text-[9px] font-medium text-white">
               Guardar y abrir orden
             </span>
@@ -341,7 +387,7 @@ function ReferenceScreenshot({ kind }: { kind: PreviewKind }) {
         {kind === "order-detail" && (
           <div className="space-y-2">
             <div className="rounded-lg border border-line p-2">
-              <p className="text-[9px] font-semibold text-ink">Vehículo · ABC-123</p>
+              <p className="text-[9px] font-semibold text-ink">Vehículo · ABC 123</p>
               <span className="mt-1 block h-1.5 w-3/4 rounded bg-mist" />
             </div>
             <div className="rounded-lg border border-line p-2">
@@ -417,9 +463,47 @@ function ReferenceScreenshot({ kind }: { kind: PreviewKind }) {
               <span className="h-7 flex-1 rounded-md border border-line bg-background" />
               <span className="rounded-md bg-primary px-2 py-1.5 text-[9px] text-white">Buscar</span>
             </div>
-            {["Vehículo · ABC-123", "Servicio cerrado · Entregado"].map((item) => (
+            {["Vehículo · ABC 123", "Servicio cerrado · Entregado"].map((item) => (
               <div className="rounded-lg border border-line p-2 text-[9px] text-ink" key={item}>{item}</div>
             ))}
+          </div>
+        )}
+
+        {kind === "inventory" && (
+          <div className="space-y-2">
+            <div className="flex gap-2">
+              <span className="h-6 flex-1 rounded-md border border-line bg-background" />
+              <span className="rounded-md border border-line bg-background px-2 py-1 text-[9px] text-muted">Todas las marcas</span>
+            </div>
+            {[
+              { brand: "Chevrolet", part: "Filtro de aceite", qty: 8, tone: "border-success-line bg-success-soft text-success", label: "Disponible" },
+              { brand: "Mazda", part: "Pastillas de freno", qty: 1, tone: "border-warning-line bg-warning-soft text-warning", label: "Bajo stock" },
+            ].map((row) => (
+              <div className="rounded-lg border border-line p-2" key={row.brand}>
+                <p className="text-[9px] font-semibold text-ink">{row.brand}</p>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <span className="truncate text-[9px] text-muted">{row.part}</span>
+                  <span className={`rounded-full border px-1.5 text-[8px] font-semibold ${row.tone}`}>{row.label}</span>
+                  <span className="flex items-center gap-1 text-[9px] font-semibold text-ink">
+                    <span className="grid size-4 place-items-center rounded border border-line">−</span>{row.qty}<span className="grid size-4 place-items-center rounded border border-line">+</span>
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {kind === "ready-email" && (
+          <div className="space-y-2">
+            <div className="rounded-lg border border-line p-2">
+              <p className="text-[9px] font-semibold text-ink">Seguimiento de la orden</p>
+              <span className="mt-1.5 block rounded-md border border-line bg-background px-2 py-1 text-[9px] text-ink">Listo para entrega</span>
+              <p className="mt-1.5 rounded-md border border-success-line bg-success-soft px-2 py-1 text-[8px] leading-3 text-success">Al guardar, se enviará un correo al cliente avisándole que ya puede recoger su vehículo.</p>
+            </div>
+            <div className="flex items-center gap-2 rounded-lg border border-success-line bg-success-soft p-2 text-[9px] text-success">
+              <Mail size={11} /> Enviado · cliente@correo.com
+            </div>
+            <span className="inline-flex rounded-md border border-line px-2 py-1 text-[9px] text-ink">Reenviar aviso</span>
           </div>
         )}
 
@@ -449,7 +533,7 @@ export function UserGuide({
   const [stepIndex, setStepIndex] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const storageKey = `samju-user-guide:v1:${userId}`;
+  const storageKey = `samju-user-guide:v2:${userId}`;
   const guide = guides[role];
   const step = guide.steps[stepIndex];
   const isLastStep = stepIndex === guide.steps.length - 1;

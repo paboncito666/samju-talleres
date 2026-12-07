@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+  isValidPlate,
+  normalizePlate,
+  plateErrorMessage,
+  plateTypes,
+} from "@/lib/vehiculos/placas";
 
 const currentYear = new Date().getFullYear();
 const workTypes = [
@@ -12,16 +18,36 @@ const workTypes = [
 
 export const vehicleCreateSchema = z
   .object({
-    placa: z.string().trim().min(1).max(10, "La placa no puede superar los 10 caracteres.").transform((value) => value.toUpperCase()),
-    marca: z.string().trim().min(1).max(100),
-    modelo: z.string().trim().min(1).max(100),
-    anio: z.number().int().min(1900).max(currentYear + 1),
+    placa: z
+      .string({ error: "Escribe la placa del vehículo." })
+      .transform(normalizePlate)
+      .pipe(z.string().min(1, "Escribe la placa del vehículo.").max(8, "La placa no puede superar los 8 caracteres.")),
+    tipo_placa: z.enum(plateTypes, { error: "Selecciona el tipo de placa." }),
+    marca: z.string().trim().min(1, "Escribe la marca del vehículo.").max(100),
+    modelo: z.string().trim().min(1, "Escribe el modelo del vehículo.").max(100),
+    anio: z.number({ error: "Escribe un año válido." }).int().min(1900, "Escribe un año válido.").max(currentYear + 1, "Escribe un año válido."),
     color: z.string().trim().max(60).optional().default(""),
-    kilometraje: z.number().int().nonnegative().optional().default(0),
+    kilometraje: z.number().int().nonnegative("El kilometraje no puede ser negativo.").optional().default(0),
     propietario_nombre: z.string().trim().max(160).optional().default(""),
     propietario_telefono: z.string().trim().max(40).optional().default(""),
+    propietario_email: z
+      .string({ error: "Escribe el correo electrónico del cliente." })
+      .trim()
+      .toLowerCase()
+      .min(1, "Escribe el correo electrónico del cliente.")
+      .max(254, "El correo electrónico es demasiado largo.")
+      .pipe(z.email("Escribe un correo electrónico válido para el cliente.")),
   })
-  .strict();
+  .strict()
+  .superRefine((value, context) => {
+    if (!isValidPlate(value.placa, value.tipo_placa)) {
+      context.addIssue({
+        code: "custom",
+        path: ["placa"],
+        message: plateErrorMessage(value.tipo_placa),
+      });
+    }
+  });
 
 export const vehicleUpdateSchema = vehicleCreateSchema;
 
@@ -90,3 +116,20 @@ export const workOrderStatusTransitions: Record<
   ENTREGADO: [],
   CANCELADO: [],
 };
+
+export const sparePartSchema = z
+  .object({
+    nombre: z.string().trim().min(2, "Escribe el nombre del repuesto.").max(120, "El nombre no puede superar los 120 caracteres."),
+    referencia: z.string().trim().max(60, "La referencia no puede superar los 60 caracteres.").optional().default(""),
+    marca: z.string().trim().max(60, "La marca no puede superar los 60 caracteres.").optional().default(""),
+    cantidad: z.number({ error: "Escribe la cantidad disponible." }).int("La cantidad debe ser un número entero.").min(0, "La cantidad no puede ser negativa.").max(100_000),
+    stock_minimo: z.number({ error: "Escribe el stock mínimo." }).int("El stock mínimo debe ser un número entero.").min(0, "El stock mínimo no puede ser negativo.").max(100_000),
+    costo_unitario: z.number().min(0, "El costo no puede ser negativo.").max(1_000_000_000).nullable().optional().default(null),
+  })
+  .strict();
+
+export const sparePartUpdateSchema = z
+  .union([
+    sparePartSchema,
+    z.object({ ajuste: z.number().int().min(-100_000).max(100_000).refine((value) => value !== 0) }).strict(),
+  ]);

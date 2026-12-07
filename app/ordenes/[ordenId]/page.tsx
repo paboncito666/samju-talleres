@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/app/components/brand/brand-mark";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -6,8 +7,8 @@ import {
   ClipboardList,
   FileClock,
   Gauge,
+  Mail,
   UserRound,
-  Wrench,
 } from "lucide-react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PdfExportButton } from "@/app/components/pdf-export-button";
@@ -22,6 +23,8 @@ import { InternalNotes } from "./internal-notes";
 import { WorkItems } from "./work-items";
 import { ArchiveOrderButton } from "./archive-order-button";
 import { VehiclePhotoPreview } from "@/app/components/vehiculos/vehicle-photo-preview";
+import { ClientNotifications, type ClientNotification } from "@/app/components/ordenes/client-notifications";
+import { formatPlateForDisplay, isPlateType } from "@/lib/vehiculos/placas";
 
 export const dynamic = "force-dynamic";
 
@@ -150,10 +153,10 @@ export default async function WorkOrderDetailPage({
   ].filter(
     (id): id is string => Boolean(id),
   );
-  const [vehicleResult, notesResult] = await Promise.all([
+  const [vehicleResult, notesResult, notificationsResult] = await Promise.all([
     supabase
       .from("vehiculos")
-      .select("id, placa, marca, modelo, anio, color, kilometraje, foto_url")
+      .select("id, placa, tipo_placa, marca, modelo, anio, color, kilometraje, foto_url, propietario_nombre, propietario_email")
       .eq("id", orden.vehiculo_id)
       .maybeSingle(),
     supabase
@@ -161,7 +164,16 @@ export default async function WorkOrderDetailPage({
       .select("id, orden_id, autor_id, contenido, creado_en")
       .eq("orden_id", orden.id)
       .order("creado_en", { ascending: false }),
+    supabase
+      .from("notificaciones_cliente")
+      .select("id, destinatario, estado, detalle, creado_en")
+      .eq("orden_id", orden.id)
+      .order("creado_en", { ascending: false })
+      .limit(5),
   ]);
+  if (notificationsResult.error) {
+    console.error("No se pudieron cargar los avisos al cliente.", notificationsResult.error);
+  }
 
   if (vehicleResult.error) {
     throw new Error(
@@ -221,9 +233,7 @@ export default async function WorkOrderDetailPage({
             className="flex items-center gap-3"
             href="/"
           >
-            <span className="grid size-10 place-items-center rounded-xl bg-primary text-white">
-              <Wrench aria-hidden="true" size={19} strokeWidth={1.8} />
-            </span>
+            <BrandMark />
             <span>
               <span className="block text-sm font-semibold tracking-[0.12em] text-ink">
                 SAMJU
@@ -354,13 +364,19 @@ export default async function WorkOrderDetailPage({
                       : ""}
                   </span>
                   <span className="mt-0.5 block text-xs text-muted">
-                    {vehicleResult.data.placa}
+                    {formatPlateForDisplay(vehicleResult.data.placa, isPlateType(vehicleResult.data.tipo_placa) ? vehicleResult.data.tipo_placa : null)}
                     {vehicleResult.data.color
                       ? ` · ${vehicleResult.data.color}`
                       : ""}
                   </span>
                 </Link>
               </div>
+              {(vehicleResult.data.propietario_nombre || vehicleResult.data.propietario_email) && (
+                <p className="mt-3 flex items-center gap-2 break-all text-xs text-muted">
+                  <Mail aria-hidden="true" className="shrink-0" size={14} />
+                  {[vehicleResult.data.propietario_nombre, vehicleResult.data.propietario_email].filter(Boolean).join(" · ")}
+                </p>
+              )}
               {vehicleResult.data.kilometraje !== null && (
                 <p className="mt-3 flex items-center gap-2 text-xs text-muted">
                   <Gauge aria-hidden="true" size={14} />
@@ -492,6 +508,17 @@ export default async function WorkOrderDetailPage({
             </>
           )}
         </section>
+        {(orden.estado === "LISTO" || orden.estado === "ENTREGADO" || (notificationsResult.data ?? []).length > 0) && (
+          <section className="mt-5">
+            <ClientNotifications
+              canResend={!orden.archivada_en && orden.estado === "LISTO" && (currentProfile.rol === "admin" || currentProfile.rol === "recepcionista")}
+              clientEmail={vehicleResult.data.propietario_email}
+              notifications={(notificationsResult.data ?? []) as ClientNotification[]}
+              orderId={orden.id}
+              unavailable={Boolean(notificationsResult.error)}
+            />
+          </section>
+        )}
         <section className="mt-5">
           <WorkItems
             initialItems={orden.trabajos_realizados ?? []}

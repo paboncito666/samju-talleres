@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { authenticateApiRequest, readJsonBody } from "@/lib/api/auth";
 import { vehicleCreateSchema } from "@/lib/validations/api";
+import { cleanSearchText, vehicleSearchFilter } from "@/lib/vehiculos/search";
 
 const vehicleStaff = ["admin", "recepcionista"] as const;
 
@@ -18,15 +19,13 @@ export async function GET(request: Request) {
   let requestQuery = auth.supabase
     .from("vehiculos")
     .select(
-      "id, placa, marca, modelo, anio, color, kilometraje, propietario_nombre, propietario_telefono, foto_url",
+      "id, placa, tipo_placa, marca, modelo, anio, color, kilometraje, propietario_nombre, propietario_telefono, propietario_email, foto_url",
     )
     .order("placa", { ascending: true })
     .limit(limit);
   if (query) {
-    const pattern = query.replace(/[%_,]/g, "");
-    requestQuery = requestQuery.or(
-      `placa.ilike.%${pattern}%,propietario_nombre.ilike.%${pattern}%`,
-    );
+    const pattern = cleanSearchText(query);
+    if (pattern) requestQuery = requestQuery.or(vehicleSearchFilter(pattern));
   }
 
   const { data, error } = await requestQuery;
