@@ -27,8 +27,8 @@ interface DashboardPageProps {
 export const dynamic = "force-dynamic";
 
 const colors = [
-  "#b8c9d9", "#c9bfdc", "#eadcae", "#eac5ad",
-  "#a9d1c4", "#c0d49f", "#c9c9ce", "#e1b8bd",
+  "#4f8fc9", "#8b75c5", "#d7a73c", "#d77a51",
+  "#2f9a7a", "#8dad47", "#7b8794", "#c76573",
 ];
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
